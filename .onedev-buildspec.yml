@@ -1,0 +1,37 @@
+version: 47
+jobs:
+- name: Push to GitHub
+  steps:
+  - type: PushRepository
+    name: GitHub
+    remoteUrl: https://github.com/pbolkhovitin/onedev-test
+    passwordSecret: github-token
+    force: false
+    condition: SUCCESSFUL
+    optional: false
+  triggers:
+  - type: BranchUpdateTrigger
+    userMatch: anyone
+  - type: TagCreateTrigger
+  retryCondition: never
+  maxRetries: 3
+  retryDelay: 30
+  timeout: 14400
+- name: Pull from GitHub
+  steps:
+  - type: PullRepository
+    name: GitHub
+    remoteUrl: https://github.com/pbolkhovitin/onedev-test
+    passwordSecret: github-token
+    refs: refs/heads/* refs/tags/*
+    withLfs: false
+    force: false
+    condition: SUCCESSFUL
+    optional: false
+  triggers:
+  - type: PullRequestUpdateTrigger
+  - type: TagCreateTrigger
+  retryCondition: never
+  maxRetries: 3
+  retryDelay: 30
+  timeout: 14400
